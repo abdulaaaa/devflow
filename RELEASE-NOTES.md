@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased
+
+- Choose the reviewer model with the `DEVFLOW_CODEX_MODEL` environment variable (passed to Codex as `-m`). Every review now starts with a `Reviewer:` line naming the model.
+- The router suggests `/model opus` on Large tasks when the session runs on a different model. It never blocks.
+- `debug` passes the same reviewer model to Codex.
+- README: "Played by" is now "Default model", plus a new Choosing models section.
+
 ## 0.1.0 (2026-11-29)
 
 First release.

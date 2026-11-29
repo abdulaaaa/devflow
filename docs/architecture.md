@@ -19,9 +19,9 @@ The router picks the lower tier when unsure. The user can always override it.
 
 ## Roles and why
 
-- **Orchestrator (Opus, main session).** The only component that makes decisions: what to build, which findings to accept, when to merge. Keeping judgment in one place avoids agents negotiating with each other.
+- **Orchestrator (main session; Opus recommended).** Runs on whatever model the session uses, and the router suggests Opus for Large tasks. The only component that makes decisions: what to build, which findings to accept, when to merge. Keeping judgment in one place avoids agents negotiating with each other.
 - **Implementer (Sonnet subagent).** Gets one task, one worktree, and one test command, never the full conversation. A small context keeps it cheap and on task. It can't push, merge, or touch files outside its task.
-- **Reviewer (Codex, read-only).** Runs as `codex exec -s read-only`, so it can read files and run `git diff`, but its sandbox blocks writes. That's the only rule in devflow enforced by tooling rather than instructions.
+- **Reviewer (Codex, read-only).** Runs as `codex exec -s read-only`, with `-m $DEVFLOW_CODEX_MODEL` when that's set and Codex's default model otherwise, so it can read files and run `git diff`, but its sandbox blocks writes. That's the only rule in devflow enforced by tooling rather than instructions.
 
 ## The plan format
 
