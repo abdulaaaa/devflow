@@ -73,7 +73,7 @@ brew install gh && gh auth login         # GitHub CLI, for opening PRs
 /reload-plugins
 ```
 
-If you use Superpowers, uninstall it first (`/plugin uninstall superpowers`) so the two workflows don't conflict.
+> **Using Superpowers?** Disable it while devflow is active. Both plugins try to take over every coding task, and running them together gives Claude conflicting instructions. You can toggle either one in the `/plugin` menu, so it's easy to switch back and compare.
 
 Then add the contents of [`CLAUDE-snippet.md`](CLAUDE-snippet.md) to `~/.claude/CLAUDE.md`. That's what makes Claude reach for devflow on coding tasks, with no session-start hook and no token cost when you aren't coding.
 
