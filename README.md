@@ -36,7 +36,7 @@ In Claude Code (from GitHub, on any machine):
 
 ```
 /plugin uninstall superpowers               # avoid conflicting instructions
-/plugin marketplace add <your-github-username>/devflow
+/plugin marketplace add abdulaaaa/devflow
 /plugin install devflow@devflow-local
 /reload-plugins
 ```
