@@ -1,27 +1,40 @@
+<div align="center">
+
 # devflow
+
+**Claude writes the code. GPT checks it. Nobody grades their own homework.**
 
 [![CI](https://github.com/abdulaaaa/devflow/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulaaaa/devflow/actions/workflows/ci.yml)
 ![version](https://img.shields.io/badge/version-0.1.0-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
+![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 
-**A lightweight, Superpowers-style workflow plugin for Claude Code, with cross-model review.**
+A lightweight, Superpowers-style workflow plugin for Claude Code, with cross-model review.
 
-Claude writes the code. Codex (GPT) checks it. The process scales with the size of the task, so a one-line fix doesn't go through the same pipeline as a new feature.
+[Install](#installation) · [How it works](#how-it-works) · [Skills](#skills) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
 
-## Why
+</div>
 
-Agent workflow plugins like [Superpowers](https://github.com/obra/superpowers) make coding agents far more reliable by enforcing planning, TDD, and review. But running the full pipeline on every task is slow and burns tokens, and having a model review its own code means its blind spots survive.
+---
 
-devflow keeps the parts that matter and changes two things:
+## Why this exists
 
-1. **Tiered process.** Every task is sized Small, Medium, or Large first. Only Large tasks get written plans, parallel subagents, and per-task reviews.
-2. **Cross-model review.** Plans and diffs are reviewed by Codex (GPT), in a read-only sandbox. A different model catches different mistakes.
+Coding agents are brilliant, fast, and deeply confident, including when they're wrong. Workflow plugins like [Superpowers](https://github.com/obra/superpowers) fix a lot of that by making the agent plan, test, and review before it ships.
+
+But running the full ceremony on every task is like holding a design review to fix a typo. And when the same model writes the code *and* reviews it, it tends to nod along with itself.
+
+devflow keeps the good parts and changes two things:
+
+1. **The process scales with the task.** Typo? Just fix it and prove it works. Auth system? Plan, parallelize, review everything, open a PR.
+2. **A different model does the reviewing.** Claude writes. Codex (GPT) reviews in a read-only sandbox. Different models, different blind spots, fewer bugs that make it to `main`.
 
 ## How it works
 
+Every task gets sized first. Then it gets exactly as much process as it deserves.
+
 ```
                  ┌─────────── devflow (router) ───────────┐
-                 │ size the task, then pick a tier         │
+                 │ "how big is this, really?"              │
                  └────┬──────────────┬──────────────┬──────┘
                    Small          Medium          Large
                      │               │               │
@@ -36,25 +49,33 @@ devflow keeps the parts that matter and changes two things:
                                ship: PR         ship: final review, PR
 ```
 
-| Role | Model | Job |
+| Tier | Looks like | What happens |
 |---|---|---|
-| Orchestrator | Claude Opus (main session) | Plans, dispatches, judges review findings, merges, ships |
-| Implementer | Claude Sonnet (subagent) | One task, one worktree, TDD, commit (Large tier only) |
-| Reviewer | Codex / GPT | Reviews plans and diffs, read-only. **Never writes code.** |
+| **Small** | "Fix the off-by-one in `paginate()`" | Write a test, fix it, show it passing. That's it. |
+| **Medium** | "Add input validation to signup" | Quick plan in chat, build, one Codex review, PR. |
+| **Large** | "Add JWT auth" / "Migrate the database" | Written plan, Codex reviews the plan, you approve, parallel agents build, every task reviewed, PR. |
 
-For the full design, see [docs/architecture.md](docs/architecture.md).
+When in doubt, devflow picks the smaller tier. You can always say "treat this as Large".
+
+### The cast
+
+| Role | Played by | Job |
+|---|---|---|
+| **Orchestrator** | Claude Opus | Plans, delegates, judges reviews, merges, ships. The only one allowed to make decisions. |
+| **Implementer** | Claude Sonnet (subagent) | Gets one task and one worktree. Writes tests first. Doesn't push, doesn't merge, doesn't wander off. |
+| **Reviewer** | Codex (GPT) | Reads everything, writes nothing. Its sandbox literally won't let it. |
 
 ## Skills
 
 | Skill | What it does |
 |---|---|
 | `devflow` | Router. Sizes the task and picks which skills run. |
-| `spec` | Asks up to 3 clarifying questions, then plans. For Large tasks: a `PLAN.md` with files, test, and dependencies per task, plus a Codex plan review and your approval. |
-| `tdd` | Red-green-refactor. Strict for logic code, light for UI, config, and scripts. Never edits a test just to make it pass. |
-| `build` | Medium: sequential in your session. Large: waves of up to 3 parallel subagents in git worktrees, each verified, reviewed, and merged. |
-| `review` | Codex review, then Claude accepts or rejects every finding with a reason. Review rounds are capped. |
-| `debug` | Reproduce, one hypothesis, one change. After 2 failed fixes, Codex finds the root cause. Ends with a regression test. |
-| `ship` | Won't say "done" without test output. Final branch review, push, `gh pr create`, worktree cleanup. |
+| `spec` | Asks up to 3 clarifying questions (in one message, not a 20-question interview), then plans. Large tasks get a `PLAN.md`, a Codex plan review, and your sign-off. |
+| `tdd` | Red, green, refactor. Strict for logic, relaxed for CSS. Never edits a test just to make it pass. |
+| `build` | Medium: one task at a time. Large: waves of up to 3 parallel subagents in git worktrees, each verified, reviewed, and merged. |
+| `review` | Codex reviews, Claude decides. Every finding gets accepted or rejected with a reason. Review rounds are capped, so nobody argues forever. |
+| `debug` | Reproduce, hypothesize, change one thing. Two failed fixes and Codex gets called in for a fresh pair of eyes. |
+| `ship` | Won't say "done" without test output. Then it pushes and opens a PR with the receipts. |
 
 ## Installation
 
@@ -65,7 +86,9 @@ npm i -g @openai/codex && codex login    # Codex CLI, signed in with ChatGPT
 brew install gh && gh auth login         # GitHub CLI, for opening PRs
 ```
 
-### Claude Code
+### Install the plugin
+
+In Claude Code:
 
 ```
 /plugin marketplace add abdulaaaa/devflow
@@ -75,19 +98,48 @@ brew install gh && gh auth login         # GitHub CLI, for opening PRs
 
 > **Using Superpowers?** Disable it while devflow is active. Both plugins try to take over every coding task, and running them together gives Claude conflicting instructions. You can toggle either one in the `/plugin` menu, so it's easy to switch back and compare.
 
-Then add the contents of [`CLAUDE-snippet.md`](CLAUDE-snippet.md) to `~/.claude/CLAUDE.md`. That's what makes Claude reach for devflow on coding tasks, with no session-start hook and no token cost when you aren't coding.
+Then add the contents of [`CLAUDE-snippet.md`](CLAUDE-snippet.md) to `~/.claude/CLAUDE.md`. That's what makes Claude reach for devflow on coding tasks, with no session-start hook and no token cost when you're not coding.
 
-### Verify
+### Check that it works
 
-Start a session in any git repo and ask for something Medium-sized, like "add input validation to the signup form". Claude should state a tier, plan in chat, implement with tests, run a Codex review, and offer to open a PR.
+Open any git repo, start Claude Code, and ask for something Medium-sized:
 
-To test the review script on its own:
-
-```bash
-cd some-git-repo && echo "// test" >> README.md
-bash ~/path/to/devflow/scripts/codex-review.sh code   # from a clone of this repo
-git checkout README.md
 ```
+add input validation to the signup form
+```
+
+You should see Claude state a tier, plan in chat, write tests, get a Codex review, and offer to open a PR. If it skips straight to writing code, check that the CLAUDE.md snippet is in place.
+
+## Example
+
+What a Large task looks like from your side:
+
+```
+you:     add JWT auth to the API
+claude:  Tier: Large (auth, 4 tasks). Two questions first: cookies or headers?
+         Do you need refresh tokens?
+you:     headers, no refresh tokens
+claude:  PLAN.md written. Codex flagged a missing token-expiry test, so I added it.
+         T1 user model · T2 password hashing · T3 login endpoint · T4 route guard
+         Approve?
+you:     go
+claude:  Wave 1: T1 ✅ T2 ✅ (Codex: 3 found, 2 fixed, 1 rejected as out of scope)
+         Wave 2: T3 ✅   Wave 3: T4 ✅
+         All 31 tests pass. Final review is clean. Push and open a PR?
+```
+
+See [`examples/PLAN.example.md`](examples/PLAN.example.md) for a full plan.
+
+## Configuration
+
+| To change | Edit |
+|---|---|
+| Tier thresholds | `skills/devflow/SKILL.md` |
+| Review round caps | `skills/review/SKILL.md` |
+| Max parallel subagents (default 3) | `skills/build/SKILL.md` |
+| What Codex checks for | `scripts/codex-review.sh` |
+
+Everything is plain Markdown and one shell script. No build step, no framework, no surprises.
 
 ## Updating
 
@@ -95,35 +147,37 @@ git checkout README.md
 /plugin marketplace update devflow-local
 ```
 
-## Customizing
+## FAQ
 
-| To change | Edit |
-|---|---|
-| Tier thresholds | `skills/devflow/SKILL.md` |
-| Review round caps | `skills/review/SKILL.md` |
-| Max parallel subagents (default 3) | `skills/build/SKILL.md` |
-| Review prompt and checklist | `scripts/codex-review.sh` |
+**Does Codex ever write code?**
+No. It runs with `-s read-only`. It can read files and run `git diff`, and that's about it.
 
-## Development
+**Do I need both a Claude and a ChatGPT subscription?**
+Yes. Claude does the work, Codex does the reviews. Without Codex, devflow falls back to a clearly labeled self-review.
 
-```bash
-git clone https://github.com/abdulaaaa/devflow.git && cd devflow
-bash tests/run-tests.sh                        # validates manifests, skills, and the review script
-/plugin marketplace add ~/path/to/devflow      # in Claude Code: install from your local clone
-```
+**Isn't this a lot of tokens?**
+Less than you'd think. Small tasks skip planning, subagents, and Codex entirely. The router defaults to the smaller tier, and review rounds are capped.
 
-CI runs the same tests and `shellcheck` on every push.
+**What if Codex and Claude disagree?**
+Claude decides, writes down why, and anything still contested at the round cap goes to you. You're the tiebreaker.
+
+**Can I use it for class projects?**
+Technically, yes. Check your course's AI policy first.
 
 ## Limitations
 
-- Skills shape Claude's behavior but don't force it. The one rule enforced at the tool level is that Codex can't write: it runs with `-s read-only`.
-- Large tasks still cost real tokens: Opus, plus up to 3 Sonnet agents, plus Codex reviews. The router defaults to the lower tier for that reason.
-- Requires a ChatGPT plan (for Codex) in addition to a Claude plan.
+- Skills guide Claude's behavior but can't force it. The one rule enforced by tooling is that Codex can't write.
+- Large tasks still cost real tokens: Opus, plus up to 3 Sonnet agents, plus Codex reviews.
+- Claude Code only, for now.
+
+## Contributing
+
+Bug reports, ideas, and PRs are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Run `bash tests/run-tests.sh` before opening a PR.
 
 ## Credits
 
-Inspired by [Superpowers](https://github.com/obra/superpowers) by Jesse Vincent and Prime Radiant. Codex review integration builds on the [Codex CLI](https://github.com/openai/codex).
+Inspired by [Superpowers](https://github.com/obra/superpowers) by Jesse Vincent and Prime Radiant. Review integration is built on the [Codex CLI](https://github.com/openai/codex).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT](LICENSE) © 2026 Abdul Wajid Arikattayil
