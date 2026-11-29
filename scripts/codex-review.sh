@@ -2,7 +2,9 @@
 # devflow: read-only Codex review.
 #   codex-review.sh code [BASE_REF]   review diff vs BASE_REF (committed + uncommitted), or uncommitted only if omitted
 #   codex-review.sh plan [PLAN_FILE]  review a plan file (default PLAN.md)
-# Prints Codex's final message. Exit 2 = codex unavailable, 3 = codex run failed.
+# Optional: set DEVFLOW_CODEX_MODEL to pick the reviewer model (passed as `codex exec -m`).
+#           Unset means Codex's own default from ~/.codex/config.toml.
+# Prints a "Reviewer:" line, then Codex's final message. Exit 2 = codex unavailable, 3 = codex run failed.
 set -euo pipefail
 
 if ! command -v codex >/dev/null 2>&1; then
@@ -39,9 +41,18 @@ $FORMAT"
     echo "Usage: $0 code [BASE_REF] | plan [PLAN_FILE]"; exit 1 ;;
 esac
 
+model="${DEVFLOW_CODEX_MODEL:-}"
+args=(exec -s read-only)
+if [ -n "$model" ]; then
+  args+=(-m "$model")
+  echo "Reviewer: Codex (model: $model)"
+else
+  echo "Reviewer: Codex (model: Codex default)"
+fi
+
 out="$(mktemp -t codex-review.XXXXXX)"
 log="$out.log"
-if ! codex exec -s read-only --output-last-message "$out" "$prompt" >"$log" 2>&1; then
+if ! codex "${args[@]}" --output-last-message "$out" "$prompt" >"$log" 2>&1; then
   echo "CODEX_FAILED: codex exec exited non-zero. Last log lines:"
   tail -n 20 "$log"
   exit 3
