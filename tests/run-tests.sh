@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# devflow test suite. Run from anywhere: bash tests/run-tests.sh
+# shellcheck disable=SC2015  # "A && ok || bad" is intentional: ok() never fails
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT="$ROOT/scripts/codex-review.sh"
+pass=0; fail=0
+ok()  { echo "  ✓ $1"; pass=$((pass+1)); }
+bad() { echo "  ✗ $1"; fail=$((fail+1)); }
+
+echo "Manifests"
+for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
+  if python3 -m json.tool "$ROOT/$f" >/dev/null 2>&1; then ok "$f is valid JSON"; else bad "$f is invalid JSON"; fi
+done
+name=$(python3 -c "import json;print(json.load(open('$ROOT/.claude-plugin/plugin.json'))['name'])" 2>/dev/null)
+mname=$(python3 -c "import json;print(json.load(open('$ROOT/.claude-plugin/marketplace.json'))['plugins'][0]['name'])" 2>/dev/null)
+[ "$name" = "$mname" ] && ok "plugin name matches marketplace entry ($name)" || bad "plugin name '$name' != marketplace '$mname'"
+
+echo "Skills"
+for dir in "$ROOT"/skills/*/; do
+  s=$(basename "$dir"); f="$dir/SKILL.md"
+  if [ ! -f "$f" ]; then bad "$s: missing SKILL.md"; continue; fi
+  [ "$(head -n1 "$f")" = "---" ] || { bad "$s: no frontmatter"; continue; }
+  fm=$(awk 'NR>1 && /^---$/ {exit} NR>1 {print}' "$f")
+  fname=$(echo "$fm" | sed -n 's/^name: *//p')
+  desc=$(echo "$fm" | sed -n 's/^description: *//p')
+  [ "$fname" = "$s" ] && ok "$s: name matches folder" || bad "$s: name '$fname' != folder '$s'"
+  if [ -n "$desc" ] && [ ${#desc} -le 1024 ]; then ok "$s: description present (${#desc} chars)"; else bad "$s: description missing or over 1024 chars"; fi
+done
+count=$(find "$ROOT/skills" -name SKILL.md | wc -l | tr -d ' ')
+[ "$count" = "7" ] && ok "7 skills present" || bad "expected 7 skills, found $count"
+
+echo "Agents"
+f="$ROOT/agents/implementer.md"
+grep -q '^model: sonnet' "$f" && ok "implementer uses sonnet" || bad "implementer model not sonnet"
+grep -q '^name: implementer' "$f" && ok "implementer has name" || bad "implementer missing name"
+
+echo "Review script"
+bash -n "$SCRIPT" && ok "syntax OK" || bad "syntax error"
+if command -v shellcheck >/dev/null 2>&1; then
+  shellcheck "$SCRIPT" && ok "shellcheck clean" || bad "shellcheck warnings"
+else
+  echo "  - shellcheck not installed, skipped"
+fi
+
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+mkdir "$T/bin"
+cat > "$T/bin/codex" <<'EOF'
+#!/usr/bin/env bash
+# Stub Codex: records args, writes a canned review to --output-last-message.
+echo "$@" > "$STUB_ARGS"
+while [ $# -gt 0 ]; do
+  case "$1" in --output-last-message) out="$2"; shift 2;; *) shift;; esac
+done
+printf 'MED a.py:1 - stub finding - fix it\nVERDICT: REVISE\n' > "$out"
+EOF
+chmod +x "$T/bin/codex"
+export STUB_ARGS="$T/args"
+(
+  cd "$T" && git init -q repo && cd repo || exit 1
+  echo x > a.py && git add . && git -c user.email=t@t -c user.name=t commit -qm init
+  echo y >> a.py
+) >/dev/null
+
+run() { (cd "$T/repo" && PATH="$T/bin:$PATH" bash "$SCRIPT" "$@"); }
+
+outp=$(run code) && echo "$outp" | grep -q 'VERDICT: REVISE' && ok "code mode returns review" || bad "code mode failed"
+grep -q -- '-s read-only' "$STUB_ARGS" && ok "code mode runs codex read-only" || bad "code mode not read-only"
+grep -q 'git diff HEAD' "$STUB_ARGS" && ok "code mode reviews uncommitted diff" || bad "code mode prompt missing diff"
+
+run code main >/dev/null && grep -q 'git diff main' "$STUB_ARGS" && ok "code mode with base ref" || bad "base ref not passed"
+
+echo "# plan" > "$T/repo/PLAN.md"
+run plan >/dev/null && grep -q 'implementation plan' "$STUB_ARGS" && ok "plan mode" || bad "plan mode failed"
+
+(cd "$T/repo" && PATH="$T/bin:$PATH" bash "$SCRIPT" plan missing.md >/dev/null 2>&1); [ $? -eq 1 ] && ok "missing plan file exits 1" || bad "missing plan file not handled"
+
+(cd "$T/repo" && PATH="/usr/bin:/bin" bash "$SCRIPT" code >/dev/null 2>&1); [ $? -eq 2 ] && ok "no codex exits 2 (CODEX_UNAVAILABLE)" || bad "missing codex not handled"
+
+echo
+echo "$pass passed, $fail failed"
+[ "$fail" -eq 0 ]
