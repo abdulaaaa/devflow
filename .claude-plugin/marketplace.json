@@ -1,0 +1,13 @@
+{
+  "name": "devflow-local",
+  "owner": {
+    "name": "Your Name"
+  },
+  "plugins": [
+    {
+      "name": "devflow",
+      "source": "./",
+      "description": "Lightweight Superpowers-style workflow with Codex cross-model review."
+    }
+  ]
+}
