@@ -59,11 +59,13 @@ When in doubt, devflow picks the smaller tier. You can always say "treat this as
 
 ### The cast
 
-| Role | Played by | Job |
+| Role | Default model | Job |
 |---|---|---|
-| **Orchestrator** | Claude Opus | Plans, delegates, judges reviews, merges, ships. The only one allowed to make decisions. |
+| **Orchestrator** | Your session's model (Opus recommended) | Plans, delegates, judges reviews, merges, ships. The only one allowed to make decisions. |
 | **Implementer** | Claude Sonnet (subagent) | Gets one task and one worktree. Writes tests first. Doesn't push, doesn't merge, doesn't wander off. |
-| **Reviewer** | Codex (GPT) | Reads everything, writes nothing. Its sandbox literally won't let it. |
+| **Reviewer** | Codex's default GPT model | Reads everything, writes nothing. Its sandbox literally won't let it. |
+
+All three are configurable. See [Choosing models](#choosing-models).
 
 ## Skills
 
@@ -138,8 +140,25 @@ See [`examples/PLAN.example.md`](examples/PLAN.example.md) for a full plan.
 | Review round caps | `skills/review/SKILL.md` |
 | Max parallel subagents (default 3) | `skills/build/SKILL.md` |
 | What Codex checks for | `scripts/codex-review.sh` |
+| Which models run each role | See [Choosing models](#choosing-models) |
 
 Everything is plain Markdown and one shell script. No build step, no framework, no surprises.
+
+### Choosing models
+
+| Role | How to set it |
+|---|---|
+| **Orchestrator** | Whatever your Claude Code session runs on. Use `/model opus` before big tasks. On a Large task, devflow suggests switching if you're on something else, but it won't block. |
+| **Implementer** | The `model:` line in `agents/implementer.md`. Defaults to `sonnet`. Use `opus` for harder tasks or `haiku` to save tokens. |
+| **Reviewer** | The `DEVFLOW_CODEX_MODEL` environment variable, passed to Codex as `-m`. If it's unset, Codex uses its default from `~/.codex/config.toml`. |
+
+To pin the reviewer model, add this to `~/.zshrc` (or `~/.bashrc`) and restart your terminal:
+
+```bash
+export DEVFLOW_CODEX_MODEL=<model-name>
+```
+
+Use any model name your Codex CLI accepts. Every review starts with a `Reviewer:` line, so you can always see which model checked your code.
 
 ## Updating
 
