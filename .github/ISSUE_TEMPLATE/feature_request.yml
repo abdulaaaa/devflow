@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement to devflow
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the situation where devflow falls short today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: cost
+    attributes:
+      label: What does it cost?
+      description: devflow tries to stay lightweight. Would this add steps, tokens, or setup for everyone, or only when it's needed?

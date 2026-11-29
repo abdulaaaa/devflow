@@ -1,0 +1,52 @@
+name: Bug report
+description: Something in devflow didn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you asked Claude to do, and what devflow did instead.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Which tier did devflow pick?
+      options:
+        - Small
+        - Medium
+        - Large
+        - It didn't pick one
+    validations:
+      required: true
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Which skill was involved?
+      options:
+        - devflow (router)
+        - spec
+        - tdd
+        - build
+        - review
+        - debug
+        - ship
+        - Not sure
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `claude --version` and `codex --version`
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output
+      description: Paste any error messages or the review script output.
+      render: shell
