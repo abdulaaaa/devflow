@@ -18,7 +18,7 @@ description: Use to finish any devflow task. Requires test evidence before claim
 ### 1. Final review (Large only, since Medium already ran `review`)
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.sh" code <base-branch>
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.sh" code <base-branch>
 ```
 
 This is one round on the whole branch, aimed at integration issues between tasks. Triage it per the `review` skill and fix anything you accept. Then re-run the verification gate.

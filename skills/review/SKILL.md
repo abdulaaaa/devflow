@@ -11,10 +11,10 @@ Codex reviews. Claude decides. Codex never edits files.
 
 ```bash
 # Medium: full diff vs the branch you started from
-"${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.sh" code <base-branch>
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.sh" code <base-branch>
 
 # Uncommitted changes only
-"${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.sh" code
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.sh" code
 ```
 
 If the script prints `CODEX_UNAVAILABLE` or `CODEX_FAILED`, tell the user once (usually the fix is `codex login`). Then do one careful self-review pass against the same checklist and label it clearly as a self-review, not a cross-model review.

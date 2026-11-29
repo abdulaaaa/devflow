@@ -52,7 +52,7 @@ Task rules:
 ## 3. Large only: Codex plan review
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.sh" plan PLAN.md
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.sh" plan PLAN.md
 ```
 
 - Triage the findings the same way the `review` skill does: accept or reject each one with a one-line reason.

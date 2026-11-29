@@ -28,8 +28,6 @@ Agent: `implementer` (Sonnet). Script: `scripts/codex-review.sh`.
 npm i -g @openai/codex && codex login      # sign in with your ChatGPT account
 gh auth login                              # for opening PRs
 
-# 2. Unzip somewhere permanent, e.g. ~/tools/devflow, then make the script executable
-chmod +x ~/tools/devflow/scripts/codex-review.sh
 ```
 
 In Claude Code (from GitHub, on any machine):
@@ -44,7 +42,7 @@ In Claude Code (from GitHub, on any machine):
 Or from a local clone while you're editing it: `/plugin marketplace add ~/tools/devflow`.
 After pushing changes to GitHub, run `/plugin marketplace update devflow-local` to pull them.
 
-3. Paste `CLAUDE-snippet.md` into `~/.claude/CLAUDE.md`.
+Then paste `CLAUDE-snippet.md` into `~/.claude/CLAUDE.md`.
 
 Optional: also install OpenAI's official plugin for manual reviews (`/codex:review`, `/codex:adversarial-review`):
 `/plugin marketplace add openai/codex-plugin-cc` then `/plugin install codex@openai-codex`. Keep its review gate **off**, since devflow already decides when to review.
@@ -53,7 +51,7 @@ Optional: also install OpenAI's official plugin for manual reviews (`/codex:revi
 
 ```bash
 cd some-git-repo && echo "// test" >> README.md
-~/tools/devflow/scripts/codex-review.sh code
+bash ~/tools/devflow/scripts/codex-review.sh code   # from a local clone
 git checkout README.md
 ```
 
