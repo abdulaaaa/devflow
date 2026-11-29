@@ -24,6 +24,16 @@ Use `debug` whenever something fails unexpectedly, at any tier.
 - **Reviewer:** Codex (GPT) through `scripts/codex-review.sh`. Codex is read-only: it never writes or edits code.
 - **Optional, Large tier in an unfamiliar repo:** suggest that the user run Gemini or Antigravity for a whole-repo summary first. Don't block on it.
 
+## Model check (Large tier only)
+
+The orchestrator is whatever model this session runs on. devflow can't switch it.
+
+- If you're running on Opus, say nothing.
+- If you're not on Opus, add one line before planning: "Large task: Opus is recommended as orchestrator. Switch with `/model opus`, or say 'continue' to stay on <current model>." Then proceed if the user continues or doesn't respond to it. Never block on this.
+- If you can't tell which model you are, skip the check.
+
+The reviewer model comes from the `DEVFLOW_CODEX_MODEL` environment variable, or Codex's own default if it's unset. The review script prints a `Reviewer:` line saying which model was used. Mention it in review reports.
+
 ## Token rules
 
 - Don't re-read files that are already in context.
