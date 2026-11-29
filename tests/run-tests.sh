@@ -63,6 +63,7 @@ export STUB_ARGS="$T/args"
   echo y >> a.py
 ) >/dev/null
 
+unset DEVFLOW_CODEX_MODEL
 run() { (cd "$T/repo" && PATH="$T/bin:$PATH" bash "$SCRIPT" "$@"); }
 
 outp=$(run code) && echo "$outp" | grep -q 'VERDICT: REVISE' && ok "code mode returns review" || bad "code mode failed"
@@ -71,8 +72,17 @@ grep -q 'git diff HEAD' "$STUB_ARGS" && ok "code mode reviews uncommitted diff" 
 
 run code main >/dev/null && grep -q 'git diff main' "$STUB_ARGS" && ok "code mode with base ref" || bad "base ref not passed"
 
+echo "Reviewer model"
+outp=$(run code)
+! grep -q -- ' -m ' "$STUB_ARGS" && ok "no -m flag when DEVFLOW_CODEX_MODEL is unset" || bad "-m passed without DEVFLOW_CODEX_MODEL"
+echo "$outp" | grep -q 'Reviewer: Codex (model: Codex default)' && ok "reports default reviewer model" || bad "default model not reported"
+outp=$(DEVFLOW_CODEX_MODEL=test-model run code)
+grep -q -- '-m test-model' "$STUB_ARGS" && ok "DEVFLOW_CODEX_MODEL passed as -m" || bad "DEVFLOW_CODEX_MODEL not passed"
+echo "$outp" | grep -q 'Reviewer: Codex (model: test-model)' && ok "reports chosen reviewer model" || bad "chosen model not reported"
+
 echo "# plan" > "$T/repo/PLAN.md"
 run plan >/dev/null && grep -q 'implementation plan' "$STUB_ARGS" && ok "plan mode" || bad "plan mode failed"
+DEVFLOW_CODEX_MODEL=test-model run plan >/dev/null && grep -q -- '-m test-model' "$STUB_ARGS" && ok "plan mode honors DEVFLOW_CODEX_MODEL" || bad "plan mode ignores DEVFLOW_CODEX_MODEL"
 
 (cd "$T/repo" && PATH="$T/bin:$PATH" bash "$SCRIPT" plan missing.md >/dev/null 2>&1); [ $? -eq 1 ] && ok "missing plan file exits 1" || bad "missing plan file not handled"
 
