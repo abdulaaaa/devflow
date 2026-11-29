@@ -12,7 +12,7 @@ description: Use when a test fails unexpectedly, a bug is reported, or a fix did
 5. **After 2 failed fixes, stop guessing.** Revert the failed attempts, then ask Codex for the root cause:
 
    ```bash
-   codex exec -s read-only "Bug: <one-line description>. Repro: <command>. Error: <key lines>. Already tried: <attempt 1>, <attempt 2>. Find the root cause. Do not edit files. Answer with: root cause, evidence (file:line), suggested fix."
+   codex exec -s read-only ${DEVFLOW_CODEX_MODEL:+-m "$DEVFLOW_CODEX_MODEL"} "Bug: <one-line description>. Repro: <command>. Error: <key lines>. Already tried: <attempt 1>, <attempt 2>. Find the root cause. Do not edit files. Answer with: root cause, evidence (file:line), suggested fix."
    ```
 
    Judge the answer the same way the `review` skill does, before acting on it.
