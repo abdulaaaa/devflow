@@ -27,7 +27,6 @@ Agent: `implementer` (Sonnet). Script: `scripts/codex-review.sh`.
 # 1. Prerequisites
 npm i -g @openai/codex && codex login      # sign in with your ChatGPT account
 gh auth login                              # for opening PRs
-
 ```
 
 In Claude Code (from GitHub, on any machine):
