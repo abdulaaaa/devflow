@@ -5,6 +5,14 @@ description: Use for Medium and Large devflow tasks before writing code. Clarifi
 
 # spec: clarify, then plan
 
+## Model check (Large only, before planning)
+
+The orchestrator is whatever model this session runs on. devflow can't switch it.
+
+- If you're running on Opus, say nothing.
+- If you're not on Opus, add one line: "Large task: Opus is recommended as orchestrator. Switch with `/model opus`, or say 'continue' to stay on <current model>." Then proceed if the user continues or doesn't respond to it. Never block on this.
+- If you can't tell which model you are, skip the check.
+
 ## 1. Clarify (only if the ask is unclear)
 
 - Ask at most 3 questions, all in one message, and only ones whose answers change the plan.

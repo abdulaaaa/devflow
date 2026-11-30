@@ -45,6 +45,11 @@ EOF
 )
 [ -z "$emoji_hits" ] && ok "skills and agents contain no emojis" || bad "emojis found: $(echo "$emoji_hits" | tr '\n' ' ')"
 
+echo "Skill content"
+S="$ROOT/skills"
+! grep -q 'Model check' "$S/devflow/SKILL.md" && ok "router has no model check (loaded every task)" || bad "router still has model check"
+grep -q 'Model check' "$S/spec/SKILL.md" && ok "spec has the Large-tier model check" || bad "spec missing model check"
+
 echo "Agents"
 f="$ROOT/agents/implementer.md"
 grep -q '^model: sonnet' "$f" && ok "implementer uses sonnet" || bad "implementer model not sonnet"

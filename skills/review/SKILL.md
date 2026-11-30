@@ -17,6 +17,8 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.sh" code <base-branch>
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.sh" code
 ```
 
+The reviewer model comes from `DEVFLOW_CODEX_MODEL`, or Codex's own default if it's unset. The script's first line, `Reviewer:`, names the model. Include it in your report.
+
 If the script prints `CODEX_UNAVAILABLE` or `CODEX_FAILED`, tell the user once (usually the fix is `codex login`). Then do one careful self-review pass against the same checklist and label it clearly as a self-review, not a cross-model review.
 
 ## 2. Triage every finding
