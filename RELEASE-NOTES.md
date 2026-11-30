@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 0.3.0 (2026-11-30)
 
 - The Large-tier model check moved from the router into `spec`, so Small and Medium tasks no longer load it.
 - Small tasks finish in `tdd` with test output shown and no longer load `ship`. `ship` now covers Medium and Large only.
