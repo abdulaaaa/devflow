@@ -31,6 +31,20 @@ done
 count=$(find "$ROOT/skills" -name SKILL.md | wc -l | tr -d ' ')
 [ "$count" = "7" ] && ok "7 skills present" || bad "expected 7 skills, found $count"
 
+echo "No emojis"
+emoji_hits=$(python3 - "$ROOT" <<'EOF'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1])
+pat = re.compile('[☀-➿⬀-⯿️\U0001F300-\U0001FAFF]')
+files = sorted(root.glob("skills/*/SKILL.md")) + sorted(root.glob("agents/*.md"))
+for f in files:
+    for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+        if pat.search(line):
+            print(f"{f.relative_to(root)}:{n}")
+EOF
+)
+[ -z "$emoji_hits" ] && ok "skills and agents contain no emojis" || bad "emojis found: $(echo "$emoji_hits" | tr '\n' ' ')"
+
 echo "Agents"
 f="$ROOT/agents/implementer.md"
 grep -q '^model: sonnet' "$f" && ok "implementer uses sonnet" || bad "implementer model not sonnet"

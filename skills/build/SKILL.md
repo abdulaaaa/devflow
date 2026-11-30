@@ -54,4 +54,4 @@ Run the full test suite on `devflow/$SLUG`, then hand off to `ship`. Leave workt
 
 ## Status updates
 
-After each wave, give one line per task, for example: `T2 ✅ merged (Codex: 3 found, 2 fixed, 1 rejected)`.
+After each wave, give one line per task, for example: `T2 merged (Codex: 3 found, 2 fixed, 1 rejected)`.

@@ -37,8 +37,8 @@ Don't accept findings just because Codex said so, and don't reject them to avoid
 
 ```
 Codex review: 4 findings
-✅ fixed: off-by-one in paginate() (api.py:42)
-✅ fixed: missing null check on user.email
-❌ rejected: "use a class instead of functions", style, out of scope
-❌ rejected: "add caching", not in plan
+FIXED: off-by-one in paginate() (api.py:42)
+FIXED: missing null check on user.email
+REJECTED: "use a class instead of functions", style, out of scope
+REJECTED: "add caching", not in plan
 ```
