@@ -125,8 +125,8 @@ claude:  PLAN.md written. Codex flagged a missing token-expiry test, so I added 
          T1 user model · T2 password hashing · T3 login endpoint · T4 route guard
          Approve?
 you:     go
-claude:  Wave 1: T1 ✅ T2 ✅ (Codex: 3 found, 2 fixed, 1 rejected as out of scope)
-         Wave 2: T3 ✅   Wave 3: T4 ✅
+claude:  Wave 1: T1 merged, T2 merged (Codex: 3 found, 2 fixed, 1 rejected as out of scope)
+         Wave 2: T3 merged   Wave 3: T4 merged
          All 31 tests pass. Final review is clean. Push and open a PR?
 ```
 
