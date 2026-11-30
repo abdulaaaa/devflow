@@ -52,6 +52,7 @@ main
 2. Claude marks every finding accepted or rejected, with a one-line reason. Codex's output is input, not a verdict.
 3. Rounds are capped: Medium gets 1 re-review, Large gets 2 per task. Disagreement at the cap goes to the user.
 4. If Codex is unavailable, Claude does a self-review and labels it as one.
+5. `debug` uses the same script in `debug` mode after 2 failed fixes. Codex gets the bug, repro, error, and failed attempts, and answers with root cause, evidence, and a suggested fix instead of a verdict.
 
 ## What was cut compared to Superpowers, and why
 
@@ -71,7 +72,7 @@ main
 .claude-plugin/marketplace.json   lets the repo act as its own marketplace
 skills/<name>/SKILL.md            the 7 skills
 agents/implementer.md             Sonnet subagent definition
-scripts/codex-review.sh           read-only Codex review (plan | code)
+scripts/codex-review.sh           read-only Codex review (plan | code | debug)
 tests/run-tests.sh                manifest, skill, and script tests
 CLAUDE-snippet.md                 trigger rules for ~/.claude/CLAUDE.md
 ```

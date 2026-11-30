@@ -109,6 +109,17 @@ DEVFLOW_CODEX_MODEL=test-model run plan >/dev/null && grep -q -- '-m test-model'
 
 (cd "$T/repo" && PATH="$T/bin:$PATH" bash "$SCRIPT" plan missing.md >/dev/null 2>&1); [ $? -eq 1 ] && ok "missing plan file exits 1" || bad "missing plan file not handled"
 
+echo "Debug mode"
+rm -f "$STUB_ARGS"
+outp=$(run debug "Bug: total is off by one. Repro: pytest -k total")
+grep -qs 'Bug: total is off by one. Repro: pytest -k total' "$STUB_ARGS" && ok "debug mode passes the bug description" || bad "debug description not passed"
+grep -qs -- '-s read-only' "$STUB_ARGS" && ok "debug mode runs codex read-only" || bad "debug mode not read-only"
+grep -qs 'root cause' "$STUB_ARGS" && ok "debug mode asks for root cause" || bad "debug prompt missing root cause"
+echo "$outp" | grep -qs '^Reviewer: Codex' && ok "debug mode prints Reviewer line" || bad "debug mode missing Reviewer line"
+DEVFLOW_CODEX_MODEL=test-model run debug "Bug: x" >/dev/null && grep -qs -- '-m test-model' "$STUB_ARGS" && ok "debug mode honors DEVFLOW_CODEX_MODEL" || bad "debug mode ignores DEVFLOW_CODEX_MODEL"
+errout=$(cd "$T/repo" && PATH="$T/bin:$PATH" bash "$SCRIPT" debug 2>&1); [ $? -eq 1 ] && echo "$errout" | grep -qs "Bug description required" && ok "debug without description exits 1" || bad "debug without description not handled"
+grep -qs 'codex-review.sh" debug' "$ROOT/skills/debug/SKILL.md" && ! grep -qs 'codex exec' "$ROOT/skills/debug/SKILL.md" && ok "debug skill uses the review script" || bad "debug skill calls codex directly"
+
 (cd "$T/repo" && PATH="/usr/bin:/bin" bash "$SCRIPT" code >/dev/null 2>&1); [ $? -eq 2 ] && ok "no codex exits 2 (CODEX_UNAVAILABLE)" || bad "missing codex not handled"
 
 echo

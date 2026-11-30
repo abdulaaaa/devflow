@@ -2,6 +2,7 @@
 # devflow: read-only Codex review.
 #   codex-review.sh code [BASE_REF]   review diff vs BASE_REF (committed + uncommitted), or uncommitted only if omitted
 #   codex-review.sh plan [PLAN_FILE]  review a plan file (default PLAN.md)
+#   codex-review.sh debug "<bug>"     ask for the root cause of a bug (description, repro, error, attempts)
 # Optional: set DEVFLOW_CODEX_MODEL to pick the reviewer model (passed as `codex exec -m`).
 #           Unset means Codex's own default from ~/.codex/config.toml.
 # Prints a "Reviewer:" line, then Codex's final message. Exit 2 = codex unavailable, 3 = codex run failed.
@@ -37,8 +38,15 @@ $FORMAT"
     prompt="You are a senior engineer reviewing a pull request. $scope Read surrounding code as needed. $plan_hint Focus on: bugs and logic errors, unhandled edge cases, error handling, security issues, missing or weak tests, and tests that do not actually test the behavior. Do NOT edit any files.
 $FORMAT"
     ;;
+  debug)
+    bug="${2:-}"
+    [ -n "$bug" ] || { echo "Bug description required: $0 debug \"<bug, repro, error, attempts>\""; exit 1; }
+    prompt="You are a senior engineer helping debug a problem in this repo. $bug
+Find the root cause. Read code and run read-only commands as needed. Do NOT edit any files.
+Answer with exactly three sections: Root cause (one or two sentences), Evidence (file:line references), Suggested fix."
+    ;;
   *)
-    echo "Usage: $0 code [BASE_REF] | plan [PLAN_FILE]"; exit 1 ;;
+    echo "Usage: $0 code [BASE_REF] | plan [PLAN_FILE] | debug \"<bug description>\""; exit 1 ;;
 esac
 
 model="${DEVFLOW_CODEX_MODEL:-}"
