@@ -11,7 +11,7 @@ Size the task, state the tier in one line ("Tier: Medium, 4 files, new endpoint"
 
 | Tier | Signals | Run |
 |---|---|---|
-| **Small** | 1-2 files, clear ask, easy to undo. Bug fix, tweak, small function, class exercise. | `tdd` (light mode allowed), then `ship` verification only. No plan, no subagents, no Codex. |
+| **Small** | 1-2 files, clear ask, easy to undo. Bug fix, tweak, small function, class exercise. | `tdd` (light mode allowed). Show the test command and its output before saying done. Commit only if the user asks. No plan, subagents, Codex, or `ship`. |
 | **Medium** | 3+ files, a new feature, or anything worth a second pair of eyes. | `spec` (inline plan), then `build` in this session one task at a time, then `review` once on the full diff, then `ship`. |
 | **Large / risky** | Unfamiliar codebase, architecture change, auth or security, data deletion or migration, money, hard to reverse, or 5+ tasks. | `spec` (PLAN.md plus Codex plan review plus user approval), then `build` with parallel subagents in worktrees and `review` per task, then `ship`. |
 

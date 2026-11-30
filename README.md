@@ -40,7 +40,7 @@ Every task gets sized first. Then it gets exactly as much process as it deserves
                      │               │               │
                     tdd        spec (chat plan)  spec (PLAN.md)
                      │               │           + Codex plan review
-                ship: verify   build: one task   + your approval
+                   verify      build: one task   + your approval
                                 at a time            │
                                      │          build: parallel Sonnet
                                review: one      subagents in worktrees,

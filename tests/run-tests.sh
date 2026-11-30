@@ -49,6 +49,10 @@ echo "Skill content"
 S="$ROOT/skills"
 ! grep -q 'Model check' "$S/devflow/SKILL.md" && ok "router has no model check (loaded every task)" || bad "router still has model check"
 grep -q 'Model check' "$S/spec/SKILL.md" && ok "spec has the Large-tier model check" || bad "spec missing model check"
+small_row=$(grep '^| \*\*Small\*\*' "$S/devflow/SKILL.md")
+echo "$small_row" | grep -q 'No plan, subagents, Codex, or `ship`' && ok "Small tier skips ship" || bad "Small tier still runs ship"
+ship_desc=$(sed -n 's/^description: *//p' "$S/ship/SKILL.md")
+! echo "$ship_desc" | grep -qi 'any devflow task' && echo "$ship_desc" | grep -q 'Medium and Large' && ok "ship description scoped to Medium and Large" || bad "ship description still covers every tier"
 
 echo "Agents"
 f="$ROOT/agents/implementer.md"
