@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased
+
+- The Large-tier model check moved from the router into `spec`, so Small and Medium tasks no longer load it.
+- Small tasks finish in `tdd` with test output shown and no longer load `ship`. `ship` now covers Medium and Large only.
+- Review round caps are stated only in `review`. The router and `build` point to it.
+- `codex-review.sh` has a new `debug` mode. The `debug` skill uses it instead of calling `codex exec` directly, so it gets the same `Reviewer:` line and unavailable-Codex handling.
+
 ## 0.2.0 (2026-11-30)
 
 - Choose the reviewer model with the `DEVFLOW_CODEX_MODEL` environment variable (passed to Codex as `-m`). Every review now starts with a `Reviewer:` line naming the model.
