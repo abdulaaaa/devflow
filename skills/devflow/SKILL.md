@@ -28,6 +28,6 @@ Use `debug` whenever something fails unexpectedly, at any tier.
 
 - Don't re-read files that are already in context.
 - Use subagents only in the Large tier, and only when at least 2 tasks can run in parallel.
-- Review rounds: Medium gets 1 re-review max, Large gets 2 per task max.
+- Review rounds are capped. The caps live in `review`.
 - Give subagents only their task, the paths they need, and the test command. Never the whole conversation.
 - Keep plans and reports short. The user wants working code, not process.

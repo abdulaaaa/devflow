@@ -44,7 +44,7 @@ Send all of a wave's dispatches in one message so they run in parallel.
 ### When each implementer returns
 
 1. **Verify it yourself.** Run the test command in that worktree. Don't trust the report alone.
-2. **Review:** from inside the worktree, run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.sh" code devflow/$SLUG`, then triage per the `review` skill (max 2 rounds per task). Fix accepted findings yourself if small; send them back to the same implementer if not.
+2. **Review:** from inside the worktree, run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.sh" code devflow/$SLUG`, then triage per the `review` skill, including its round cap. Fix accepted findings yourself if small; send them back to the same implementer if not.
 3. **Merge:** from the main checkout, `git merge --no-ff devflow/$SLUG-<task-id> -m "Merge <task-id>: <name>"`. Resolve any conflicts yourself, then run the full test suite.
 4. If a task is blocked or failed twice, stop that task, tell the user, and continue with tasks that don't depend on it.
 
