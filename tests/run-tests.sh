@@ -35,7 +35,7 @@ echo "No emojis"
 emoji_hits=$(python3 - "$ROOT" <<'EOF'
 import pathlib, re, sys
 root = pathlib.Path(sys.argv[1])
-pat = re.compile('[☀-➿⬀-⯿️\U0001F300-\U0001FAFF]')
+pat = re.compile('[\u2600-\u27BF\u2B00-\u2BFF\uFE0F\U0001F300-\U0001FAFF]')
 files = sorted(root.glob("skills/*/SKILL.md")) + sorted(root.glob("agents/*.md"))
 for f in files:
     for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
