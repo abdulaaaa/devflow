@@ -1,6 +1,6 @@
 {
   "name": "devflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lightweight Superpowers-style workflow: tiered process, TDD, parallel Sonnet subagents in worktrees, Codex (GPT) cross-model review, ship via PR.",
   "author": {
     "name": "Abdul Wajid Arikattayil"

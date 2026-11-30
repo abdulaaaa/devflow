@@ -5,7 +5,7 @@
 **Claude writes the code. GPT checks it. Nobody grades their own homework.**
 
 [![CI](https://github.com/abdulaaaa/devflow/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulaaaa/devflow/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-0.1.0-blue)
+![version](https://img.shields.io/badge/version-0.2.0-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 
