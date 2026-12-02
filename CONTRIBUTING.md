@@ -25,6 +25,17 @@ To try your changes in Claude Code, install from your local clone:
 
 After editing, run `/plugin marketplace update devflow-local` and `/reload-plugins`.
 
+### Routing eval
+
+If you change the router (`skills/devflow/SKILL.md`) or a skill description, measure it. The eval runs 22 labelled prompts through headless Claude Code against your working tree and checks the tier it picks:
+
+```bash
+bash tests/routing/run.sh /tmp/routing-run 3      # 22 cases x 3 reps, uses your Claude plan
+python3 tests/routing/score.py /tmp/routing-run   # accuracy, confusion matrix, misses
+```
+
+Don't edit the skill while a run is in progress: every run loads the working tree. Rate-limited runs are reported as errors and excluded, so delete them and rerun (`run.sh` skips transcripts that already exist). Include the before and after scores in your PR.
+
 ## Guidelines
 
 - **Keep it lightweight.** devflow exists to be the smaller option. A new skill or step needs a strong reason, and making an existing skill shorter is always welcome.

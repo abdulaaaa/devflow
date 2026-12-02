@@ -122,6 +122,16 @@ grep -qs 'codex-review.sh" debug' "$ROOT/skills/debug/SKILL.md" && ! grep -qs 'c
 
 (cd "$T/repo" && PATH="/usr/bin:/bin" bash "$SCRIPT" code >/dev/null 2>&1); [ $? -eq 2 ] && ok "no codex exits 2 (CODEX_UNAVAILABLE)" || bad "missing codex not handled"
 
+echo "Routing eval scorer"
+python3 -m unittest -q "$ROOT/tests/routing/test_score.py" >/dev/null 2>&1 && ok "score.py unit tests pass" || bad "score.py unit tests fail"
+bash -n "$ROOT/tests/routing/run.sh" && ok "run.sh syntax OK" || bad "run.sh syntax error"
+python3 -c "
+import json,sys
+c=[json.loads(l) for l in open('$ROOT/tests/routing/cases.jsonl')]
+assert all(x['expected'] in ('Small','Medium','Large','None') for x in c)
+assert len({x['id'] for x in c})==len(c)
+" && ok "cases.jsonl valid (unique ids, known tiers)" || bad "cases.jsonl invalid"
+
 echo
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

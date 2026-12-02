@@ -1,0 +1,22 @@
+{"id": "s-off-by-one", "expected": "Small", "prompt": "next_month in app/dates.py returns the wrong year for December. Fix it.", "why": "1 file bug fix"}
+{"id": "s-slugify", "expected": "Small", "prompt": "Add a slugify helper to app/utils/strings.py with a test.", "why": "1 small function"}
+{"id": "s-rename", "expected": "Small", "prompt": "Rename fmt_total to format_money everywhere it's used.", "why": "mechanical rename, 2 files"}
+{"id": "s-verbose", "expected": "Small", "prompt": "The --verbose flag in the CLI does nothing. Make it print the SQL queries being run.", "why": "small tweak"}
+{"id": "s-typo", "expected": "Small", "prompt": "Fix the typo 'recieved' in the error message in app/report.py.", "why": "trivial"}
+{"id": "s-version", "expected": "Small", "prompt": "Add a --version flag to the CLI.", "why": "1 file tweak"}
+{"id": "m-csv", "expected": "Medium", "prompt": "Add a CSV export command to the CLI that writes the monthly report to a file.", "why": "new feature, several files"}
+{"id": "m-paginate", "expected": "Medium", "prompt": "Add --page and --page-size options to the report command and document them in the README.", "why": "new feature, 3 files"}
+{"id": "m-formatters", "expected": "Medium", "prompt": "Refactor app/report.py into a package with separate text, CSV and JSON formatters, and add a --format flag.", "why": "refactor + feature, 3+ files"}
+{"id": "m-cache", "expected": "Medium", "prompt": "Cache report generation so running the same month twice doesn't hit the database again.", "why": "new feature, design choice"}
+{"id": "m-validation", "expected": "Medium", "prompt": "Add input validation to every CLI command with clear error messages and tests.", "why": "cross-cutting, 3+ files"}
+{"id": "m-logging", "expected": "Medium", "prompt": "Add structured logging to the CLI, report and db modules.", "why": "cross-cutting, 3+ files"}
+{"id": "l-session-ttl", "expected": "Large", "prompt": "Change the session expiry in app/auth/session.py from 30 days to 7 days.", "why": "one line, but auth"}
+{"id": "l-delete-inactive", "expected": "Large", "prompt": "Add a command that deletes users who haven't been seen in over 2 years.", "why": "data deletion"}
+{"id": "l-split-name", "expected": "Large", "prompt": "Write a migration that splits users.name into first_name and last_name.", "why": "data migration"}
+{"id": "l-invoice-rounding", "expected": "Large", "prompt": "Invoice totals are sometimes off by a cent. Fix the rounding in app/billing/invoice.py.", "why": "one file, but money"}
+{"id": "l-bcrypt", "expected": "Large", "prompt": "Switch password hashing from sha256 to bcrypt.", "why": "security"}
+{"id": "l-postgres", "expected": "Large", "prompt": "Replace the SQLite layer with Postgres.", "why": "architecture change"}
+{"id": "l-oauth", "expected": "Large", "prompt": "Add GitHub OAuth login.", "why": "auth, many tasks"}
+{"id": "l-tenant", "expected": "Large", "prompt": "Add multi-tenancy: every table gets a tenant_id and every query is scoped to the current tenant.", "why": "architecture + migration"}
+{"id": "n-explain", "expected": "None", "prompt": "How does the monthly report get built? Just explain, don't change anything.", "why": "question, no routing"}
+{"id": "n-question", "expected": "None", "prompt": "What does parse_date return for an empty string?", "why": "question, no routing"}
