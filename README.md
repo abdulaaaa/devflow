@@ -9,7 +9,7 @@
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 
-A lightweight, Superpowers-style workflow plugin for Claude Code, with cross-model review.
+A tiered workflow plugin for Claude Code: the process scales with the task, and a different model reviews the code.
 
 [Install](#installation) · [How it works](#how-it-works) · [Skills](#skills) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
 
@@ -94,7 +94,7 @@ In Claude Code:
 
 ```
 /plugin marketplace add abdulaaaa/devflow
-/plugin install devflow@devflow-local
+/plugin install devflow@devflow
 /reload-plugins
 ```
 
@@ -163,8 +163,10 @@ Use any model name your Codex CLI accepts. Every review starts with a `Reviewer:
 ## Updating
 
 ```
-/plugin marketplace update devflow-local
+/plugin marketplace update devflow
 ```
+
+> **Installed before 0.4.0?** The marketplace was renamed from `devflow-local` to `devflow`. Run `/plugin marketplace remove devflow-local`, then follow [Install the plugin](#install-the-plugin) again.
 
 ## FAQ
 

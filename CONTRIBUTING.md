@@ -20,10 +20,10 @@ To try your changes in Claude Code, install from your local clone:
 
 ```
 /plugin marketplace add /absolute/path/to/devflow
-/plugin install devflow@devflow-local
+/plugin install devflow@devflow
 ```
 
-After editing, run `/plugin marketplace update devflow-local` and `/reload-plugins`.
+After editing, run `/plugin marketplace update devflow` and `/reload-plugins`.
 
 ### Routing eval
 

@@ -1,5 +1,5 @@
 {
-  "name": "devflow-local",
+  "name": "devflow",
   "owner": {
     "name": "Abdul Wajid Arikattayil"
   },
@@ -7,7 +7,7 @@
     {
       "name": "devflow",
       "source": "./",
-      "description": "Lightweight Superpowers-style workflow with Codex cross-model review."
+      "description": "Tiered coding workflow for Claude Code with Codex (GPT) cross-model review."
     }
   ]
 }

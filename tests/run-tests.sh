@@ -17,6 +17,24 @@ name=$(python3 -c "import json;print(json.load(open('$ROOT/.claude-plugin/plugin
 mname=$(python3 -c "import json;print(json.load(open('$ROOT/.claude-plugin/marketplace.json'))['plugins'][0]['name'])" 2>/dev/null)
 [ "$name" = "$mname" ] && ok "plugin name matches marketplace entry ($name)" || bad "plugin name '$name' != marketplace '$mname'"
 
+echo "Versions and naming"
+ver=$(python3 -c "import json;print(json.load(open('$ROOT/.claude-plugin/plugin.json'))['version'])" 2>/dev/null)
+badge=$(sed -n 's/.*badge\/version-\([0-9][0-9.]*\)-.*/\1/p' "$ROOT/README.md" | head -n1)
+[ "$ver" = "$badge" ] && ok "README badge matches plugin.json ($ver)" || bad "README badge '$badge' != plugin.json '$ver'"
+if [ -f "$ROOT/CHANGELOG.md" ]; then
+  logv=$(sed -n 's/^## \([0-9][0-9.]*\).*/\1/p' "$ROOT/CHANGELOG.md" | head -n1)
+  [ "$ver" = "$logv" ] && ok "newest CHANGELOG release matches plugin.json ($ver)" || bad "CHANGELOG newest '$logv' != plugin.json '$ver'"
+else
+  bad "CHANGELOG.md missing"
+fi
+mkt=$(python3 -c "import json;print(json.load(open('$ROOT/.claude-plugin/marketplace.json'))['name'])" 2>/dev/null)
+[ "$mkt" = "devflow" ] && ok "marketplace is named devflow" || bad "marketplace named '$mkt', expected devflow"
+for key in homepage repository keywords; do
+  python3 -c "import json,sys;sys.exit(0 if json.load(open('$ROOT/.claude-plugin/plugin.json')).get('$key') else 1)" && ok "plugin.json has $key" || bad "plugin.json missing $key"
+done
+stale=$(grep -rln 'devflow@devflow-local\|update devflow-local\|Superpowers-style' "$ROOT/README.md" "$ROOT/CONTRIBUTING.md" "$ROOT/.claude-plugin" 2>/dev/null)
+[ -z "$stale" ] && ok "no old install commands or Superpowers-style wording" || bad "stale wording in: $(echo "$stale" | tr '\n' ' ')"
+
 echo "Skills"
 for dir in "$ROOT"/skills/*/; do
   s=$(basename "$dir"); f="$dir/SKILL.md"
