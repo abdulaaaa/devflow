@@ -1,9 +1,12 @@
 {
   "name": "devflow",
-  "version": "0.3.0",
-  "description": "Lightweight Superpowers-style workflow: tiered process, TDD, parallel Sonnet subagents in worktrees, Codex (GPT) cross-model review, ship via PR.",
+  "version": "0.4.0",
+  "description": "Tiered coding workflow for Claude Code: process that scales with the task, TDD, parallel Sonnet subagents in worktrees, Codex (GPT) cross-model review, ship via PR.",
   "author": {
     "name": "Abdul Wajid Arikattayil"
   },
-  "license": "MIT"
+  "homepage": "https://github.com/abdulaaaa/devflow#readme",
+  "repository": "https://github.com/abdulaaaa/devflow",
+  "license": "MIT",
+  "keywords": ["workflow", "tdd", "code-review", "codex", "subagents", "worktrees", "cross-model-review"]
 }

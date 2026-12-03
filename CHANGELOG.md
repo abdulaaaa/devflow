@@ -1,4 +1,12 @@
-# Release notes
+# Changelog
+
+## 0.4.0 (2026-12-03)
+
+- The marketplace is now named `devflow` instead of `devflow-local`. Existing users: run `/plugin marketplace remove devflow-local`, then install again with `/plugin install devflow@devflow`.
+- The router checks risk first: auth, deleting data, migrations, money math, and architecture changes are Large whatever the diff size. Medium is sized by the kind of change rather than file counts, and the `Tier:` line with its signal comes before any tool call.
+- New routing eval (`tests/routing`): 22 labelled prompts run through headless Claude Code. On Opus (22 cases x 3 reps), accuracy went from 42/66 to 63/66.
+- `RELEASE-NOTES.md` is now `CHANGELOG.md`. A test keeps the `plugin.json` version, the README badge, and the newest changelog release in sync.
+- `plugin.json` lists homepage, repository, and keywords. Added CODEOWNERS and Dependabot updates for GitHub Actions.
 
 ## 0.3.0 (2026-11-30)
 
