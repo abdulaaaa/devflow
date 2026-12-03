@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-03)
 
 - The marketplace is now named `devflow` instead of `devflow-local`. Existing users: run `/plugin marketplace remove devflow-local`, then install again with `/plugin install devflow@devflow`.
 - The router checks risk first: auth, deleting data, migrations, money math, and architecture changes are Large whatever the diff size. Medium is sized by the kind of change rather than file counts, and the `Tier:` line with its signal comes before any tool call.
